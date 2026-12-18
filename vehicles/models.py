@@ -9,7 +9,7 @@ class Vehicle(models.Model):
     class VehicleType(models.TextChoices):
         CAR = "CAR", _("Car")
         BIKE = "BIKE", _("Bike")
-        AUTO = "AUTO", _("Auto")
+        AUTO = "AUTO", _("Tuk-tuk")
 
     driver = models.ForeignKey(
         DriverProfile,

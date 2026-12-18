@@ -1,10 +1,35 @@
 from django.db import IntegrityError, transaction
 from rest_framework import generics, permissions, status
+from rest_framework.decorators import api_view, authentication_classes, permission_classes
+from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .models import Vehicle, VehicleDocument
+from .models import Vehicle, VehicleDocument, VehiclePricing
 from .serializers import BulkVehicleDocumentSerializer, VehicleDocumentSerializer, VehicleSerializer
+
+
+@api_view(["GET"])
+@authentication_classes([])
+@permission_classes([permissions.AllowAny])
+def vehicle_types(request):
+    """Public list of vehicle types (no login needed).
+
+    available = True when admin has set an active pricing rule for that type.
+    """
+    priced = set(
+        VehiclePricing.objects.filter(is_active=True)
+        .values_list("vehicle_type", flat=True)
+    )
+    data = [
+        {
+            "value": value,
+            "label": str(label),
+            "available": value in priced,
+        }
+        for value, label in Vehicle.VehicleType.choices
+    ]
+    return Response(data)
 
 
 class VehicleListCreateView(generics.ListCreateAPIView):
@@ -16,7 +41,7 @@ class VehicleListCreateView(generics.ListCreateAPIView):
 
     def perform_create(self, serializer):
         if not hasattr(self.request.user, "driver_profile"):
-            raise generics.ValidationError(
+            raise ValidationError(
                 {"detail": "Driver profile not found. Please complete onboarding first."}
             )
 
@@ -26,7 +51,7 @@ class VehicleListCreateView(generics.ListCreateAPIView):
             with transaction.atomic():
                 serializer.save(driver=profile)
         except IntegrityError:
-            raise generics.ValidationError(
+            raise ValidationError(
                 {"detail": "A vehicle with this plate number already exists."}
             )
 
@@ -42,7 +67,7 @@ class VehicleDetailView(generics.RetrieveUpdateDestroyAPIView):
         try:
             serializer.save()
         except IntegrityError:
-            raise generics.ValidationError(
+            raise ValidationError(
                 {"detail": "A vehicle with this plate number already exists."}
             )
 
@@ -64,7 +89,7 @@ class VehicleDocumentListCreateView(generics.ListCreateAPIView):
         ).first()
 
         if not vehicle:
-            raise generics.ValidationError(
+            raise ValidationError(
                 {"detail": "Vehicle not found or does not belong to this driver."}
             )
 
@@ -72,7 +97,7 @@ class VehicleDocumentListCreateView(generics.ListCreateAPIView):
             with transaction.atomic():
                 serializer.save(vehicle=vehicle)
         except IntegrityError:
-            raise generics.ValidationError(
+            raise ValidationError(
                 {"detail": "A document of this type already exists for this vehicle. Use update instead."}
             )
 
