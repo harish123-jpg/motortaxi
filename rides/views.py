@@ -22,6 +22,11 @@ class RidePagination(PageNumberPagination):
     max_page_size = 50
 
 
+def _vehicle_label(vehicle_type):
+    labels = dict(Vehicle.VehicleType.choices)
+    return str(labels.get(vehicle_type, vehicle_type))
+
+
 @api_view(["POST"])
 def fare_estimate(request):
     data = request.data
@@ -48,6 +53,7 @@ def fare_estimate(request):
         "fares": [
             {
                 "vehicle_type": f["vehicle_type"],
+                "label": _vehicle_label(f["vehicle_type"]),
                 "customer_fare": f["customer_fare"],
                 "night_pricing_applied": f["night_pricing_applied"],
             }
@@ -146,6 +152,8 @@ def book_ride(request):
         {
             "ride_id": ride.id,
             "status": ride.status,
+            "vehicle_type": ride.vehicle_type,
+            "vehicle_label": _vehicle_label(ride.vehicle_type),
             "distance_km": ride.distance_km,
             "estimated_fare": ride.estimated_fare,
             "currency": estimate["currency"],
