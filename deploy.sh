@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-SERVER="root@164.68.103.207"
+SERVER="root@161.97.186.110"
 REMOTE_DIR="/var/www/MotoTaxi"
 SERVICE="mototaxi"
 SSH_OPTS="-o ControlMaster=auto -o ControlPath=/tmp/mototaxi-ssh-%r@%h:%p -o ControlPersist=120"
