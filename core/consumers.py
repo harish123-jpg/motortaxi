@@ -434,7 +434,6 @@ class RiderConsumer(DemoPaymentRiderMixin, AsyncWebsocketConsumer):
         from rides.trip import get_rider_current_state
         return get_rider_current_state(self.user)
 
-    # EzTransfer payment ho gayi (webhook se)
     async def payment_received(self, event):
         await self.send(text_data=json.dumps(event))
 
@@ -457,6 +456,8 @@ class RiderConsumer(DemoPaymentRiderMixin, AsyncWebsocketConsumer):
             "driver_name": event["driver_name"],
             "driver_phone": event["driver_phone"],
             "driver_rating": event["driver_rating"],
+            "vehicle_type": event.get("vehicle_type"),
+            "vehicle_label": event.get("vehicle_label"),
             "vehicle_make": event["vehicle_make"],
             "vehicle_model": event["vehicle_model"],
             "vehicle_plate": event["vehicle_plate"],

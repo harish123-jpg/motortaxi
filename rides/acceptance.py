@@ -65,7 +65,11 @@ def reject_ride(ride_id, driver_profile: DriverProfile):
 
 def _notify_rider(ride: Ride, driver_profile: DriverProfile):
     channel_layer = get_channel_layer()
-    vehicle = driver_profile.vehicles.filter(is_active=True).first()
+    active_vehicles = driver_profile.vehicles.filter(is_active=True)
+    vehicle = (
+        active_vehicles.filter(vehicle_type=ride.vehicle_type).first()
+        or active_vehicles.first()
+    )
 
     distance_remaining_km = None
     eta_min = None
@@ -82,6 +86,8 @@ def _notify_rider(ride: Ride, driver_profile: DriverProfile):
         "driver_name": driver_profile.user.full_name,
         "driver_phone": driver_profile.user.phone_number,
         "driver_rating": float(driver_profile.rating_avg),
+        "vehicle_type": vehicle.vehicle_type if vehicle else ride.vehicle_type,
+        "vehicle_label": str(vehicle.get_vehicle_type_display()) if vehicle else None,
         "vehicle_make": vehicle.make if vehicle else None,
         "vehicle_model": vehicle.model if vehicle else None,
         "vehicle_plate": vehicle.plate_number if vehicle else None,
